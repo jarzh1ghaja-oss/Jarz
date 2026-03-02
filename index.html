@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Planner - Fajar</title>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg,#1e1e2f,#2c2c54);
+    color:white;
+}
+
+.container{
+    padding:20px;
+    max-width:900px;
+    margin:auto;
+}
+
+h2{
+    margin-top:40px;
+    border-left:5px solid #00f5d4;
+    padding-left:10px;
+}
+
+.card{
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(10px);
+    padding:15px;
+    border-radius:15px;
+    margin-top:15px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+
+input, textarea, select{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border:none;
+    border-radius:10px;
+    background:#2f2f4f;
+    color:white;
+}
+
+button{
+    margin-top:10px;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:#00f5d4;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:0.8;
+}
+
+.list-item{
+    margin-top:10px;
+    padding:10px;
+    background:#383868;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.delete{
+    background:#ff4d6d;
+    color:white;
+    padding:5px 10px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.summary{
+    font-size:18px;
+    margin-top:10px;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>✨ Daily Planner Kece ✨</h1>
+
+<!-- JADWAL -->
+<h2>📅 Jadwal Keseharian</h2>
+<div class="card">
+<input type="time" id="scheduleTime">
+<input type="text" id="scheduleText" placeholder="Masukkan kegiatan...">
+<button onclick="addSchedule()">Tambah Jadwal</button>
+<div id="scheduleList"></div>
+</div>
+
+<!-- CATATAN -->
+<h2>📝 Catatan Hari Ini</h2>
+<div class="card">
+<textarea id="noteText" rows="3" placeholder="Tulis catatan kamu..."></textarea>
+<button onclick="addNote()">Tambah Catatan</button>
+<div id="noteList"></div>
+</div>
+
+<!-- KEUANGAN -->
+<h2>💰 Uang Masuk & Keluar</h2>
+<div class="card">
+<select id="moneyType">
+<option value="masuk">Uang Masuk</option>
+<option value="keluar">Uang Keluar</option>
+</select>
+<input type="number" id="moneyAmount" placeholder="Jumlah uang...">
+<input type="text" id="moneyDesc" placeholder="Keterangan...">
+<button onclick="addMoney()">Tambah Transaksi</button>
+
+<div id="moneyList"></div>
+
+<div class="summary" id="summary"></div>
+</div>
+
+</div>
+
+<script>
+let schedules=[];
+let notes=[];
+let transactions=[];
+
+function addSchedule(){
+    const time=document.getElementById("scheduleTime").value;
+    const text=document.getElementById("scheduleText").value;
+    if(!time||!text)return;
+
+    schedules.push({time,text});
+    renderSchedule();
+    document.getElementById("scheduleText").value="";
+}
+
+function renderSchedule(){
+    const list=document.getElementById("scheduleList");
+    list.innerHTML="";
+    schedules.forEach((item,index)=>{
+        list.innerHTML+=`
+        <div class="list-item">
+            ${item.time} - ${item.text}
+            <span class="delete" onclick="deleteSchedule(${index})">X</span>
+        </div>`;
+    });
+}
+
+function deleteSchedule(index){
+    schedules.splice(index,1);
+    renderSchedule();
+}
+
+function addNote(){
+    const text=document.getElementById("noteText").value;
+    if(!text)return;
+
+    notes.push(text);
+    renderNotes();
+    document.getElementById("noteText").value="";
+}
+
+function renderNotes(){
+    const list=document.getElementById("noteList");
+    list.innerHTML="";
+    notes.forEach((note,index)=>{
+        list.innerHTML+=`
+        <div class="list-item">
+            ${note}
+            <span class="delete" onclick="deleteNote(${index})">X</span>
+        </div>`;
+    });
+}
+
+function deleteNote(index){
+    notes.splice(index,1);
+    renderNotes();
+}
+
+function addMoney(){
+    const type=document.getElementById("moneyType").value;
+    const amount=parseInt(document.getElementById("moneyAmount").value);
+    const desc=document.getElementById("moneyDesc").value;
+    if(!amount||!desc)return;
+
+    transactions.push({type,amount,desc,date:new Date()});
+    renderMoney();
+    document.getElementById("moneyAmount").value="";
+    document.getElementById("moneyDesc").value="";
+}
+
+function renderMoney(){
+    const list=document.getElementById("moneyList");
+    list.innerHTML="";
+    let totalMasuk=0;
+    let totalKeluar=0;
+
+    transactions.forEach((t,index)=>{
+        if(t.type==="masuk") totalMasuk+=t.amount;
+        else totalKeluar+=t.amount;
+
+        list.innerHTML+=`
+        <div class="list-item">
+            ${t.type.toUpperCase()} - Rp ${t.amount} (${t.desc})
+            <span class="delete" onclick="deleteMoney(${index})">X</span>
+        </div>`;
+    });
+
+    const saldo=totalMasuk-totalKeluar;
+    document.getElementById("summary").innerHTML=
+    `Total Masuk: Rp ${totalMasuk} <br>
+     Total Keluar: Rp ${totalKeluar} <br>
+     Saldo: Rp ${saldo}`;
+}
+
+function deleteMoney(index){
+    transactions.splice(index,1);
+    renderMoney();
+}
+</script>
+
+</body>
+</html>
